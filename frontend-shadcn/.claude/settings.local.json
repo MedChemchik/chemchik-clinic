@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npx shadcn@latest add card input label field dialog alert-dialog alert badge avatar separator sheet sidebar dropdown-menu tabs table calendar select textarea skeleton empty sonner breadcrumb tooltip toggle-group --yes)",
+      "Bash(npm run *)",
+      "Bash(curl -sf http://localhost:5173/ -o /tmp/landing.html)"
+    ]
+  }
+}
