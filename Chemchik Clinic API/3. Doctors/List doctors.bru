@@ -1,0 +1,17 @@
+meta {
+  name: List doctors
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/doctors
+  body: none
+  auth: none
+}
+
+tests {
+  test('Status is 200', () => expect(res.getStatus()).to.be.oneOf([200]));
+  
+  test('Includes the test doctor', () => expect(res.getBody().map((d) => d.clerkId)).to.include(bru.getVar('doctorClerkId')));
+}

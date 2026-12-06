@@ -1,0 +1,30 @@
+meta {
+  name: Confirm as patient: forbidden
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/appointments/{{appointmentId}}/status
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+body:json {
+  {
+    "status": "confirmed"
+  }
+}
+
+tests {
+  test('Status is 403', () => expect(res.getStatus()).to.be.oneOf([403]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Patients can only cancel'));
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Book appointment (patient)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/appointments
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+body:json {
+  {
+    "doctorClerkId": "{{doctorClerkId}}",
+    "date": "{{testDate}}",
+    "time": "09:00",
+    "reason": "Annual check-up"
+  }
+}
+
+tests {
+  test('Status is 201', () => expect(res.getStatus()).to.be.oneOf([201]));
+  
+  if (res.getStatus() === 201) bru.setVar('appointmentId', res.getBody()._id);
+  test('Starts as pending', () => expect(res.getBody().status).to.eql('pending'));
+  test('Booked with the chosen doctor', () => expect(res.getBody().doctorClerkId).to.eql(bru.getVar('doctorClerkId')));
+}

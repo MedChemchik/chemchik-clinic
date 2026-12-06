@@ -1,0 +1,21 @@
+meta {
+  name: Activate account (doctor)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/me/activate
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{doctorToken}}
+}
+
+tests {
+  test('Status is 201', () => expect(res.getStatus()).to.be.oneOf([201]));
+  
+  test('Profile is active', () => expect(res.getBody().profile.status).to.eql('active'));
+}

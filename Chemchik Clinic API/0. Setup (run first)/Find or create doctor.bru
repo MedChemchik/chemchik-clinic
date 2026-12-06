@@ -1,0 +1,69 @@
+meta {
+  name: Find or create doctor
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{clerkApiUrl}}/users?email_address={{lookupEmail}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  email_address: {{lookupEmail}}
+}
+
+auth:bearer {
+  token: {{clerkSecretKey}}
+}
+
+script:pre-request {
+  const key = bru.getVar('clerkSecretKey') || '';
+  if (!key.startsWith('sk_test_')) {
+    throw new Error('Set clerkSecretKey in the environment to your Clerk DEVELOPMENT key (sk_test_...).');
+  }
+  // "+" must be encoded in a query string
+  bru.setVar('lookupEmail', encodeURIComponent(bru.getVar('doctorEmail')));
+}
+
+tests {
+  const save = (user) => {
+    bru.setVar('doctorClerkId', user.id);
+    bru.deleteVar('doctorSessionId');
+    bru.deleteVar('doctorToken');
+    bru.deleteVar('doctorTokenAt');
+  };
+  test('Clerk lookup succeeded', () => expect(res.getStatus()).to.equal(200));
+  const found = res.getStatus() === 200 ? res.getBody() : null;
+  if (found && found.length) {
+    save(found[0]);
+  } else if (found) {
+  //   pm.sendRequest({
+      url: bru.getVar('clerkApiUrl') + '/users',
+      method: 'POST',
+      header: {
+        Authorization: 'Bearer ' + bru.getVar('clerkSecretKey'),
+        'Content-Type': 'application/json'
+      },
+      body: { mode: 'raw', raw: JSON.stringify({
+        email_address: [bru.getVar('doctorEmail')],
+        username: 'postman_doctor',
+        first_name: 'Postman',
+        last_name: 'Doctor',
+        skip_password_requirement: true,
+        public_metadata: {"role":"doctor","specialty":"Cardiology"}
+      }) }
+    }, (err, res) => {
+      test('doctor user created in Clerk', () => {
+        expect(err).to.be.oneOf([null, undefined]);
+        expect(res.code, res.text()).to.eql(200);
+      });
+      if (!err && res.code === 200) save(res.json());
+    });
+  }
+}
+
+docs {
+  Looks up {{doctorEmail}} in Clerk and creates it with publicMetadata.role = "doctor" if missing. Safe to re-run.
+}

@@ -1,0 +1,33 @@
+meta {
+  name: Book as doctor: forbidden
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/appointments
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{doctorToken}}
+}
+
+body:json {
+  {
+    "doctorClerkId": "{{doctorClerkId}}",
+    "date": "{{testDate}}",
+    "time": "11:00",
+    "reason": "x"
+  }
+}
+
+tests {
+  test('Status is 403', () => expect(res.getStatus()).to.be.oneOf([403]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Only patients can book appointments'));
+}

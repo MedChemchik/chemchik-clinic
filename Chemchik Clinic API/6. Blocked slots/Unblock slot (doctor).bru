@@ -1,0 +1,31 @@
+meta {
+  name: Unblock slot (doctor)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/blocked-slots/toggle
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{doctorToken}}
+}
+
+body:json {
+  {
+    "date": "{{testDate}}",
+    "time": "14:00"
+  }
+}
+
+tests {
+  test('Status is 200', () => expect(res.getStatus()).to.be.oneOf([200]));
+  test('Unblocked', () => expect(res.getBody()).to.eql({ blocked: false }));
+}

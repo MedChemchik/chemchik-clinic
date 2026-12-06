@@ -1,0 +1,31 @@
+meta {
+  name: Toggle as patient: forbidden
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/blocked-slots/toggle
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+body:json {
+  {
+    "date": "{{testDate}}",
+    "time": "14:00"
+  }
+}
+
+tests {
+  test('Status is 403', () => expect(res.getStatus()).to.be.oneOf([403]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Only doctors can manage blocked slots'));
+}

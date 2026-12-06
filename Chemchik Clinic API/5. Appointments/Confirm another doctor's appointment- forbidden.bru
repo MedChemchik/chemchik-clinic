@@ -1,0 +1,30 @@
+meta {
+  name: Confirm another doctor's appointment: forbidden
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}/api/appointments/{{appointmentId}}/status
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{doctor2Token}}
+}
+
+body:json {
+  {
+    "status": "confirmed"
+  }
+}
+
+tests {
+  test('Status is 403', () => expect(res.getStatus()).to.be.oneOf([403]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Forbidden'));
+}

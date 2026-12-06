@@ -1,0 +1,27 @@
+meta {
+  name: Get my profile (doctor)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{doctorToken}}
+}
+
+tests {
+  test('Status is 200', () => expect(res.getStatus()).to.be.oneOf([200]));
+  
+  const me = res.getBody();
+  test('Role is doctor', () => expect(me.role).to.eql('doctor'));
+  test('Profile belongs to the caller', () => expect(me.profile.clerkId).to.eql(bru.getVar('doctorClerkId')));
+}
+
+docs {
+  Creates the MongoDB profile on first call.
+}

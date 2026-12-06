@@ -1,0 +1,21 @@
+meta {
+  name: List blocked slots (doctor)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/blocked-slots
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{doctorToken}}
+}
+
+tests {
+  test('Status is 200', () => expect(res.getStatus()).to.be.oneOf([200]));
+  
+  test('Includes the blocked slot', () => expect(res.getBody().some((s) => s.date === bru.getVar('testDate') && s.time === '14:00')).to.be.true);
+}

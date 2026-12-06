@@ -1,0 +1,30 @@
+meta {
+  name: Unknown appointment: not found
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/api/appointments/000000000000000000000000/status
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{doctorToken}}
+}
+
+body:json {
+  {
+    "status": "confirmed"
+  }
+}
+
+tests {
+  test('Status is 404', () => expect(res.getStatus()).to.be.oneOf([404]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Appointment not found'));
+}

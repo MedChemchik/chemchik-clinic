@@ -1,0 +1,16 @@
+meta {
+  name: No token: POST /api/blocked-slots/toggle
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/blocked-slots/toggle
+  body: none
+  auth: none
+}
+
+tests {
+  test('Status is 401', () => expect(res.getStatus()).to.be.oneOf([401]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Unauthorized'));
+}

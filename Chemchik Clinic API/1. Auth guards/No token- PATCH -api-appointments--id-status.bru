@@ -1,0 +1,16 @@
+meta {
+  name: No token: PATCH /api/appointments/:id/status
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/appointments/000000000000000000000000/status
+  body: none
+  auth: none
+}
+
+tests {
+  test('Status is 401', () => expect(res.getStatus()).to.be.oneOf([401]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Unauthorized'));
+}

@@ -1,0 +1,23 @@
+meta {
+  name: List my appointments (patient)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/appointments
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+tests {
+  test('Status is 200', () => expect(res.getStatus()).to.be.oneOf([200]));
+  
+  const list = res.getBody();
+  test('Includes the new appointment', () => expect(list.map((a) => a._id)).to.include(bru.getVar('appointmentId')));
+  test('Only my appointments', () => list.forEach((a) => expect(a.patientClerkId).to.eql(bru.getVar('patientClerkId'))));
+}

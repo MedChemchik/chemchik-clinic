@@ -1,0 +1,33 @@
+meta {
+  name: Booking a blocked slot should be 409
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/appointments
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+body:json {
+  {
+    "doctorClerkId": "{{doctorClerkId}}",
+    "date": "{{testDate}}",
+    "time": "16:00",
+    "reason": "Blocked slot"
+  }
+}
+
+tests {
+  test('Status is 409', () => expect(res.getStatus()).to.be.oneOf([409]));
+  if (res.getStatus() === 201) bru.setVar('gapBlockedId', res.getBody()._id); test('Error message', () => expect(res.getBody().message).to.eql('Slot is blocked'));
+}

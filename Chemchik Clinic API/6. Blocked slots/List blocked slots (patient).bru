@@ -1,0 +1,24 @@
+meta {
+  name: List blocked slots (patient)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/blocked-slots
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+tests {
+  test('Status is 200', () => expect(res.getStatus()).to.be.oneOf([200]));
+  test('Returns a list', () => expect(res.getBody()).to.be.an('array'));
+}
+
+docs {
+  Patients see the oldest doctor's blocked slots, which may not be the test doctor's.
+}

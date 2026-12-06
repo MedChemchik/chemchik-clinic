@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import { clerkMiddleware } from "@clerk/express";
 
 import connectDB from "./config/db";
+import registerRoutes from "./routes/register.route";
 import meRoutes from "./routes/me.route";
 import doctorRoutes from "./routes/doctor.route";
 import patientRoutes from "./routes/patient.route";
@@ -30,6 +31,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
 });
 
+app.use("/api/register", registerRoutes);
 app.use("/api/me", meRoutes);
 app.use("/api/doctors", doctorRoutes);
 app.use("/api/patients", patientRoutes);

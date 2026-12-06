@@ -1,0 +1,85 @@
+meta {
+  name: Chemchik Clinic API
+}
+
+auth {
+  mode: none
+}
+
+vars:pre-request {
+  doctorClerkId: 
+  doctorSessionId: 
+  doctorToken: 
+  doctorTokenAt: 
+  patientClerkId: 
+  patientSessionId: 
+  patientToken: 
+  patientTokenAt: 
+  doctor2ClerkId: 
+  doctor2SessionId: 
+  doctor2Token: 
+  doctor2TokenAt: 
+  patient2ClerkId: 
+  patient2SessionId: 
+  patient2Token: 
+  patient2TokenAt: 
+  testDate: 
+  appointmentId: 
+  defaultDoctorAppointmentId: 
+  rebookedAppointmentId: 
+  gapFirstId: 
+  gapDuplicateId: 
+  gapBlockedId: 
+}
+
+script:pre-request {
+  // Clerk session tokens live ~60s, so mint a fresh one for each test user when stale.
+  // Without clerkSecretKey this does nothing: paste doctorToken / patientToken by hand instead.
+  const secret = bru.getVar('clerkSecretKey');
+  const api = bru.getVar('clerkApiUrl');
+  // const cv = pm.collectionVariables;
+  
+  // const post = (path, body, done) => pm.sendRequest({
+    url: api + path,
+    method: 'POST',
+    header: { Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json' },
+    body: { mode: 'raw', raw: JSON.stringify(body) }
+  }, done);
+  
+  const mint = (who, mayRetry) => {
+    const sessionId = cv.get(who + 'SessionId');
+    if (!sessionId) return newSession(who);
+    post('/sessions/' + sessionId + '/tokens', {}, (err, res) => {
+      if (!err && res.code === 200) {
+        cv.set(who + 'Token', res.json().jwt);
+        cv.set(who + 'TokenAt', String(Date.now()));
+      } else if (mayRetry) {
+        newSession(who);
+      } else {
+        console.error('Could not mint token for ' + who, err || res.text());
+      }
+    });
+  };
+  
+  const newSession = (who) => post('/sessions', { user_id: cv.get(who + 'ClerkId') }, (err, res) => {
+    if (err || res.code !== 200) return console.error('Could not create session for ' + who, err || res.text());
+    cv.set(who + 'SessionId', res.json().id);
+    mint(who, false);
+  });
+  
+  // if (secret && !pm.request.url.toString().includes('clerkApiUrl') && !pm.request.url.toString().startsWith(api)) {
+    ['doctor', 'patient', 'doctor2', 'patient2'].forEach((who) => {
+      const age = Date.now() - Number(cv.get(who + 'TokenAt') || 0);
+      if (cv.get(who + 'ClerkId') && age > 30000) mint(who, true);
+    });
+  }
+}
+
+docs {
+  Covers every backend endpoint.
+  
+  1. Import this collection and the "Chemchik Local" environment, and select the environment.
+  2. Set clerkSecretKey to the CLERK_SECRET_KEY value from backend/.env (development key only).
+  3. Start MongoDB and the backend.
+  4. Run the collection, or run folder 0 once and then send requests individually. Tokens refresh automatically.
+}

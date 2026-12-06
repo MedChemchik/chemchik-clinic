@@ -1,0 +1,38 @@
+meta {
+  name: Book without doctor: uses oldest doctor
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/appointments
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+body:json {
+  {
+    "date": "{{testDate}}",
+    "time": "10:00"
+  }
+}
+
+tests {
+  test('Status is 201', () => expect(res.getStatus()).to.be.oneOf([201]));
+  
+  if (res.getStatus() === 201) bru.setVar('defaultDoctorAppointmentId', res.getBody()._id);
+  test('A doctor was assigned', () => expect(res.getBody().doctorClerkId).to.be.a('string').and.not.empty);
+  test('Reason defaults to a dash', () => expect(res.getBody().reason).to.eql('\u2014'));
+}
+
+docs {
+  doctorClerkId and reason are optional.
+}

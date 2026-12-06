@@ -38,12 +38,22 @@ const appointmentSchema = new Schema<IAppointment>(
   { timestamps: true }
 );
 
+// MongoDB does not support $ne in partial indexes, so list the active statuses.
 appointmentSchema.index(
   { doctorClerkId: 1, date: 1, time: 1 },
   {
     unique: true,
-    partialFilterExpression: { status: { $ne: "cancelled" } },
+    partialFilterExpression: {
+      status: { $in: ["pending", "confirmed", "completed"] },
+    },
   }
 );
 
-export default model<IAppointment>("Appointment", appointmentSchema);
+const Appointment = model<IAppointment>("Appointment", appointmentSchema);
+
+// Without the unique index, double bookings are possible, so don't fail silently.
+Appointment.on("index", (error) => {
+  if (error) console.error("Appointment index creation failed:", error);
+});
+
+export default Appointment;

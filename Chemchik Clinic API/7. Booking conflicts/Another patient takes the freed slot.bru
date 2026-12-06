@@ -1,0 +1,33 @@
+meta {
+  name: Another patient takes the freed slot
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/appointments
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{patient2Token}}
+}
+
+body:json {
+  {
+    "doctorClerkId": "{{doctorClerkId}}",
+    "date": "{{testDate}}",
+    "time": "15:00",
+    "reason": "Took freed slot"
+  }
+}
+
+tests {
+  test('Status is 201', () => expect(res.getStatus()).to.be.oneOf([201]));
+  if (res.getStatus() === 201) bru.setVar('gapDuplicateId', res.getBody()._id);
+}

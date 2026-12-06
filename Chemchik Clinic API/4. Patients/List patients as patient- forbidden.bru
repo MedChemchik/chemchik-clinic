@@ -1,0 +1,20 @@
+meta {
+  name: List patients as patient: forbidden
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/patients
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+tests {
+  test('Status is 403', () => expect(res.getStatus()).to.be.oneOf([403]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Forbidden'));
+}

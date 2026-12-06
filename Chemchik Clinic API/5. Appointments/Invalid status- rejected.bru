@@ -1,0 +1,30 @@
+meta {
+  name: Invalid status: rejected
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{baseUrl}}/api/appointments/{{appointmentId}}/status
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{doctorToken}}
+}
+
+body:json {
+  {
+    "status": "banana"
+  }
+}
+
+tests {
+  test('Status is 400', () => expect(res.getStatus()).to.be.oneOf([400]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Invalid status'));
+}

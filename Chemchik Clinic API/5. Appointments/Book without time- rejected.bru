@@ -1,0 +1,30 @@
+meta {
+  name: Book without time: rejected
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/appointments
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+body:json {
+  {
+    "date": "{{testDate}}"
+  }
+}
+
+tests {
+  test('Status is 400', () => expect(res.getStatus()).to.be.oneOf([400]));
+  test('Error message', () => expect(res.getBody().message).to.eql('date and time are required'));
+}

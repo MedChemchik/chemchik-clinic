@@ -1,0 +1,30 @@
+meta {
+  name: Malformed appointment ID should be 400
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/api/appointments/not-an-id/status
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{doctorToken}}
+}
+
+body:json {
+  {
+    "status": "confirmed"
+  }
+}
+
+tests {
+  test('Status is 400', () => expect(res.getStatus()).to.be.oneOf([400]));
+  test('Error message', () => expect(res.getBody().message).to.eql('Invalid appointment id'));
+}

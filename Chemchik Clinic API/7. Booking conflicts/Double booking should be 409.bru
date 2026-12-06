@@ -1,0 +1,33 @@
+meta {
+  name: Double booking should be 409
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/appointments
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{patient2Token}}
+}
+
+body:json {
+  {
+    "doctorClerkId": "{{doctorClerkId}}",
+    "date": "{{testDate}}",
+    "time": "15:00",
+    "reason": "Second booking"
+  }
+}
+
+tests {
+  test('Status is 409', () => expect(res.getStatus()).to.be.oneOf([409]));
+  if (res.getStatus() === 201) bru.setVar('gapDuplicateId', res.getBody()._id); test('Error message', () => expect(res.getBody().message).to.eql('Slot already booked'));
+}

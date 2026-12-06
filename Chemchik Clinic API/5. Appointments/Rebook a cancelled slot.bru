@@ -1,0 +1,32 @@
+meta {
+  name: Rebook a cancelled slot
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/appointments
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{patientToken}}
+}
+
+body:json {
+  {
+    "date": "{{testDate}}",
+    "time": "10:00",
+    "reason": "Rebooked"
+  }
+}
+
+tests {
+  test('Status is 201', () => expect(res.getStatus()).to.be.oneOf([201]));
+  if (res.getStatus() === 201) bru.setVar('rebookedAppointmentId', res.getBody()._id);
+}

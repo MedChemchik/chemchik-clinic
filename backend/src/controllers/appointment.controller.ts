@@ -1,6 +1,8 @@
 import { Response } from "express";
+import { isValidObjectId } from "mongoose";
 import { AuthenticatedRequest } from "../middleware/auth";
 import Appointment, { AppointmentStatus } from "../models/appointment.model";
+import BlockedSlot from "../models/blockedSlot.model";
 import Doctor from "../models/doctor.model";
 
 const VALID_STATUSES: AppointmentStatus[] = [
@@ -64,6 +66,16 @@ export const createAppointment = async (
       resolvedDoctorClerkId = firstDoctor.clerkId;
     }
 
+    const isBlocked = await BlockedSlot.exists({
+      doctorClerkId: resolvedDoctorClerkId,
+      date,
+      time,
+    });
+    if (isBlocked) {
+      res.status(409).json({ message: "Slot is blocked" });
+      return;
+    }
+
     const appointment = await Appointment.create({
       patientClerkId: req.user.clerkId,
       doctorClerkId: resolvedDoctorClerkId,
@@ -101,6 +113,10 @@ export const updateAppointmentStatus = async (
     res.status(400).json({ message: "Invalid status" });
     return;
   }
+  if (!isValidObjectId(id)) {
+    res.status(400).json({ message: "Invalid appointment id" });
+    return;
+  }
 
   try {
     const appointment = await Appointment.findById(id);
@@ -128,7 +144,12 @@ export const updateAppointmentStatus = async (
     appointment.status = status;
     await appointment.save();
     res.json(appointment);
-  } catch (error) {
+  } catch (error: any) {
+    // Reactivating a cancelled appointment whose slot has since been rebooked
+    if (error?.code === 11000) {
+      res.status(409).json({ message: "Slot already booked" });
+      return;
+    }
     res.status(500).json({ message: "Server error" });
   }
 };
